@@ -121,14 +121,17 @@ const COLUMNAS_EXCEL: ColExport[] = [
   { header: 'Radicado', key: 'radicado', width: 16 }, { header: 'Tipo', key: 'tipo', width: 14 },
   { header: 'Estado', key: 'estado', width: 14 }, { header: 'Respondida', key: 'respondida', width: 12 },
   { header: 'Tiempo de respuesta', key: 'tiempo', width: 18 }, { header: 'Plazo', key: 'plazo', width: 14 },
-  { header: 'Entidad', key: 'entidad', width: 18 }, { header: 'Convenio / EPS', key: 'eps', width: 26 }, { header: 'Sede', key: 'sede', width: 18 },
+  { header: 'Entidad', key: 'entidad', width: 18 }, { header: 'Convenio / EPS', key: 'eps', width: 26 },
+  { header: 'Régimen', key: 'regimen', width: 16 }, { header: 'Tipo de usuario', key: 'tipo_usuario', width: 18 }, { header: 'Sede', key: 'sede', width: 18 },
   { header: 'Proceso', key: 'proceso', width: 32 }, { header: 'Fuente', key: 'fuente', width: 14 },
-  { header: 'Fecha manifestación', key: 'fecha', width: 18 }, { header: 'Paciente', key: 'paciente', width: 26 },
+  { header: 'Fecha manifestación', key: 'fecha', width: 18 },
+  { header: 'Fecha apertura', key: 'fecha_apertura', width: 16 }, { header: 'Fecha registro', key: 'fecha_registro', width: 16 }, { header: 'Paciente', key: 'paciente', width: 26 },
   { header: 'Identificación', key: 'identificacion', width: 16 }, { header: 'Teléfono', key: 'telefono', width: 14 },
-  { header: 'Correo', key: 'correo', width: 26 }, { header: 'Falla / Atributo', key: 'falla', width: 30 },
+  { header: 'Correo', key: 'correo', width: 26 }, { header: 'Dirección', key: 'direccion', width: 28 }, { header: 'Falla / Atributo', key: 'falla', width: 30 },
   { header: 'Especialidad', key: 'especialidad', width: 18 }, { header: 'Colaborador', key: 'colaborador', width: 20 },
   { header: 'Descripción', key: 'descripcion', width: 50 }, { header: 'Fecha respuesta', key: 'fecha_respuesta', width: 16 },
-  { header: 'Respondido por', key: 'respondido_por', width: 22 }, { header: 'Respuesta', key: 'respuesta', width: 50 },
+  { header: 'Respondido por', key: 'respondido_por', width: 22 },
+  { header: 'Correo responsable', key: 'respondido_por_email', width: 26 }, { header: 'Colaborador respuesta', key: 'colaborador_respuesta', width: 22 }, { header: 'Respuesta', key: 'respuesta', width: 50 },
   { header: 'Documentos adjuntos', key: 'adjuntos', width: 30 },
 ]
 
@@ -137,10 +140,12 @@ function filaExcel(r: Reporte) {
   return {
     radicado: `PQRSF-${String(r.id).padStart(6, '0')}`, tipo: r.tipo_reporte, estado: r.estado ?? 'Recibida',
     respondida: resp ? 'Sí' : 'No', tiempo: tiempoRespuesta(r)?.texto ?? '', plazo: r.dias_habiles,
-    entidad: r.entidad, eps: r.convenio_eps, sede: r.sede, proceso: r.proceso, fuente: r.fuente, fecha: r.fecha_manifestacion,
-    paciente: r.nombre_paciente, identificacion: r.numero_identificacion, telefono: r.telefono, correo: r.email_reporta,
+    entidad: r.entidad, eps: r.convenio_eps, regimen: r.regimen, tipo_usuario: r.tipo_usuario, sede: r.sede, proceso: r.proceso, fuente: r.fuente, fecha: r.fecha_manifestacion, fecha_apertura: r.fecha_apertura ?? '',
+    fecha_registro: r.created_at ? new Date(r.created_at).toLocaleDateString('en-CA') : '',
+    paciente: r.nombre_paciente, identificacion: r.numero_identificacion, telefono: r.telefono, correo: r.email_reporta, direccion: r.direccion,
     falla: r.falla_atributo, especialidad: r.especialidad, colaborador: r.colaborador, descripcion: r.descripcion,
-    fecha_respuesta: resp?.fecha_respuesta ?? '', respondido_por: resp?.respondido_por_nombre ?? '', respuesta: resp?.respuesta ?? '',
+    fecha_respuesta: resp?.fecha_respuesta ?? '', respondido_por: resp?.respondido_por_nombre ?? '',
+    respondido_por_email: resp?.respondido_por_email ?? '', colaborador_respuesta: resp?.colaborador ?? '', respuesta: resp?.respuesta ?? '',
     // Solo los nombres: los enlaces abren el documento sin iniciar sesión y el Excel puede circular.
     adjuntos: resp ? adjuntosDeRespuesta(resp).map((a) => a.nombre).join(', ') : '',
   }
