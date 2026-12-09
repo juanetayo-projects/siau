@@ -121,7 +121,7 @@ const COLUMNAS_EXCEL: ColExport[] = [
   { header: 'Radicado', key: 'radicado', width: 16 }, { header: 'Tipo', key: 'tipo', width: 14 },
   { header: 'Estado', key: 'estado', width: 14 }, { header: 'Respondida', key: 'respondida', width: 12 },
   { header: 'Tiempo de respuesta', key: 'tiempo', width: 18 }, { header: 'Plazo', key: 'plazo', width: 14 },
-  { header: 'Entidad', key: 'entidad', width: 18 }, { header: 'Sede', key: 'sede', width: 18 },
+  { header: 'Entidad', key: 'entidad', width: 18 }, { header: 'Convenio / EPS', key: 'eps', width: 26 }, { header: 'Sede', key: 'sede', width: 18 },
   { header: 'Proceso', key: 'proceso', width: 32 }, { header: 'Fuente', key: 'fuente', width: 14 },
   { header: 'Fecha manifestación', key: 'fecha', width: 18 }, { header: 'Paciente', key: 'paciente', width: 26 },
   { header: 'Identificación', key: 'identificacion', width: 16 }, { header: 'Teléfono', key: 'telefono', width: 14 },
@@ -137,7 +137,7 @@ function filaExcel(r: Reporte) {
   return {
     radicado: `PQRSF-${String(r.id).padStart(6, '0')}`, tipo: r.tipo_reporte, estado: r.estado ?? 'Recibida',
     respondida: resp ? 'Sí' : 'No', tiempo: tiempoRespuesta(r)?.texto ?? '', plazo: r.dias_habiles,
-    entidad: r.entidad, sede: r.sede, proceso: r.proceso, fuente: r.fuente, fecha: r.fecha_manifestacion,
+    entidad: r.entidad, eps: r.convenio_eps, sede: r.sede, proceso: r.proceso, fuente: r.fuente, fecha: r.fecha_manifestacion,
     paciente: r.nombre_paciente, identificacion: r.numero_identificacion, telefono: r.telefono, correo: r.email_reporta,
     falla: r.falla_atributo, especialidad: r.especialidad, colaborador: r.colaborador, descripcion: r.descripcion,
     fecha_respuesta: resp?.fecha_respuesta ?? '', respondido_por: resp?.respondido_por_nombre ?? '', respuesta: resp?.respuesta ?? '',
@@ -156,6 +156,7 @@ export default function GestionPqrsf() {
   const [fEstado, setFEstado] = useState('')
   const [fSede, setFSede] = useState('')
   const [fProceso, setFProceso] = useState('')
+  const [fEps, setFEps] = useState('')
   const [catalogoProcesos, setCatalogoProcesos] = useState<string[]>([])
   const [errorCarga, setErrorCarga] = useState('')
   const [exportando, setExportando] = useState(false)
@@ -202,6 +203,9 @@ export default function GestionPqrsf() {
 
   const tipos = useMemo(() => ([...new Set(registros.map((r) => r.tipo_reporte).filter(Boolean))] as string[]).sort(), [registros])
   const sedes = useMemo(() => ([...new Set(registros.map((r) => r.sede).filter(Boolean))] as string[]).sort(), [registros])
+  // Convenio / EPS: se agrupa sin distinguir espacios sobrantes para no duplicar opciones.
+  const epsLista = useMemo(() => ([...new Set(registros.map((r) => r.convenio_eps?.trim()).filter(Boolean))] as string[])
+    .sort((a, b) => a.localeCompare(b, 'es')), [registros])
   // Catálogo más los valores históricos que no coinciden con ningún proceso del catálogo.
   const procesos = useMemo(() => {
     const historicos = registros.map((r) => r.proceso).filter((p): p is string => !!p?.trim())
@@ -216,24 +220,25 @@ export default function GestionPqrsf() {
       if (fEstado && r.estado !== fEstado) return false
       if (fSede && r.sede !== fSede) return false
       if (fProceso && !tieneProceso(r, fProceso)) return false
+      if (fEps && r.convenio_eps?.trim() !== fEps) return false
       if (fDesde && r.fecha_manifestacion && r.fecha_manifestacion < fDesde) return false
       if (fHasta && r.fecha_manifestacion && r.fecha_manifestacion > fHasta) return false
       if (q) {
         const radicado = `pqrsf-${String(r.id).padStart(6, '0')}`
-        const hay = [r.nombre_paciente, r.numero_identificacion, r.entidad, r.sede, r.proceso, r.descripcion, radicado]
+        const hay = [r.nombre_paciente, r.numero_identificacion, r.entidad, r.convenio_eps, r.sede, r.proceso, r.descripcion, radicado]
           .filter(Boolean).join(' ').toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
     })
-  }, [registros, busqueda, fTipo, fEstado, fSede, fProceso, fDesde, fHasta])
+  }, [registros, busqueda, fTipo, fEstado, fSede, fProceso, fEps, fDesde, fHasta])
 
   async function exportar() {
     setExportando(true)
     try {
       const filtros = [
         busqueda.trim() && `Búsqueda: "${busqueda.trim()}"`, fTipo && `Tipo: ${fTipo}`, fEstado && `Estado: ${fEstado}`,
-        fSede && `Sede: ${fSede}`, fProceso && `Proceso: ${fProceso}`, fDesde && `Desde: ${fDesde}`, fHasta && `Hasta: ${fHasta}`,
+        fSede && `Sede: ${fSede}`, fProceso && `Proceso: ${fProceso}`, fEps && `EPS: ${fEps}`, fDesde && `Desde: ${fDesde}`, fHasta && `Hasta: ${fHasta}`,
       ].filter(Boolean).join(' · ')
       const fecha = new Date().toLocaleDateString('en-CA') // AAAA-MM-DD en hora local
       await exportarExcel(`Gestion_PQRSF_${fecha}.xlsx`, 'Gestión PQRSF', COLUMNAS_EXCEL, filtrados.map(filaExcel), {
@@ -317,9 +322,14 @@ export default function GestionPqrsf() {
             <option value="">Todos</option>{procesos.map((t) => <option key={t} value={t}>{t}</option>)}
           </Select>
         </Campo>
+        <Campo label="EPS" className="min-w-[110px] flex-[1.4_1_0%]">
+          <Select className="w-full" title={fEps || undefined} value={fEps} onChange={(e) => setFEps(e.target.value)}>
+            <option value="">Todas</option>{epsLista.map((t) => <option key={t} value={t}>{t}</option>)}
+          </Select>
+        </Campo>
         <Campo label="Desde" className="w-[128px] shrink-0"><Input className="w-full" type="date" value={fDesde} onChange={(e) => setFDesde(e.target.value)} /></Campo>
         <Campo label="Hasta" className="w-[128px] shrink-0"><Input className="w-full" type="date" value={fHasta} onChange={(e) => setFHasta(e.target.value)} /></Campo>
-        <Boton className="shrink-0" variante="secundario" onClick={() => { setBusqueda(''); setFTipo(''); setFEstado(''); setFSede(''); setFProceso(''); setFDesde(''); setFHasta('') }}>Limpiar</Boton>
+        <Boton className="shrink-0" variante="secundario" onClick={() => { setBusqueda(''); setFTipo(''); setFEstado(''); setFSede(''); setFProceso(''); setFEps(''); setFDesde(''); setFHasta('') }}>Limpiar</Boton>
       </FilterBar>
 
       {errorCarga && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{errorCarga}</div>}
