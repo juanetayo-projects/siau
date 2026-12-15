@@ -5,6 +5,7 @@ import { useSurveyData } from '../../hooks/useSurveyData'
 import { SEDES, SERVICIOS, RATING_COLORS, EXPERIENCIA_COLORS } from '../../lib/satisfaccion'
 import { PageHeader, FilterBar, Campo, Input, Select, Boton, Tabla, THead, TH, TR, TD, Modal, Spinner, IconoOjo, IconoPapelera } from '../../components/ui'
 import CompartirEncuesta from '../../components/CompartirEncuesta'
+import { textoFecha, textoFechaHora } from '../../lib/fechas'
 
 const ENCUESTA_URL = `${window.location.origin}${window.location.pathname}#/encuesta`
 
@@ -87,7 +88,7 @@ export default function GestionSatisfaccion() {
             )}
             {data.map((row, i) => (
               <TR key={row.id} i={i}>
-                <TD className="whitespace-nowrap text-xs text-slate-500">{row.fecha ? new Date(row.fecha).toLocaleDateString('es-CO') : '—'}</TD>
+                <TD className="whitespace-nowrap text-xs text-slate-500">{row.fecha ? textoFecha(row.fecha) : '—'}</TD>
                 <TD>
                   <div className="max-w-[160px] truncate font-medium text-slate-800">{row.nombre_completo || '—'}</div>
                   <div className="text-xs text-slate-400">{row.numero_identificacion}</div>
@@ -140,7 +141,7 @@ export default function GestionSatisfaccion() {
               <div><span className="text-slate-500">Paciente:</span> <span className="font-medium">{registro.nombre_completo || '—'}</span></div>
               <div><span className="text-slate-500">Identificación:</span> {registro.numero_identificacion || '—'}</div>
               <div><span className="text-slate-500">Teléfono:</span> {registro.telefono || '—'}</div>
-              <div><span className="text-slate-500">Fecha:</span> {new Date(registro.fecha).toLocaleString('es-CO')}</div>
+              <div><span className="text-slate-500">Fecha:</span> {textoFechaHora(registro.fecha)}</div>
               <div><span className="text-slate-500">Sede:</span> {registro.sede}</div>
               <div><span className="text-slate-500">Entidad:</span> {registro.entidad_salud}</div>
               <div className="col-span-2"><span className="text-slate-500">Servicio:</span> {registro.servicio}</div>

@@ -7,6 +7,7 @@ import { adjuntosDeRespuesta, formatoTamano, type Adjunto } from '../../lib/adju
 import { exportarExcel, type ColExport } from '../../lib/exportExcel'
 import { PageHeader, FilterBar, Campo, Input, Select, Boton, Tabla, THead, TH, TR, TD, Modal, Spinner, IconoOjo, IconoPapelera } from '../../components/ui'
 import '../../styles/pqrsf-form.css'
+import { fechaBogota, hoyBogota, textoFecha, textoFechaHora } from '../../lib/fechas'
 
 const ESTADOS = ['Recibida', 'En gestión', 'Respondida', 'Cerrada']
 const TIPO_CFG: Record<string, string> = {
@@ -40,7 +41,7 @@ const COLOR_PLAZO: Record<string, string> = { verde: '#16a34a', amarillo: '#f59e
 
 function tiempoRespuesta(r: Reporte) {
   const cerrado = r.estado === 'Respondida' || r.estado === 'Cerrada'
-  const { diasRestantes, pct, estado } = calcularPlazo(r.dias_habiles, r.fecha_apertura ?? r.created_at?.slice(0, 10), cerrado)
+  const { diasRestantes, pct, estado } = calcularPlazo(r.dias_habiles, r.fecha_apertura ?? (r.created_at ? fechaBogota(r.created_at) : null), cerrado)
   if (estado === 'sin_plazo') return null
 
   let texto: string
@@ -68,7 +69,7 @@ function BarraTiempoRespuesta({ r }: { r: Reporte }) {
 
 function TiempoGestionDetalle({ r }: { r: Reporte }) {
   const cerrado = r.estado === 'Respondida' || r.estado === 'Cerrada'
-  const fechaInicio = r.fecha_apertura ?? r.created_at?.slice(0, 10)
+  const fechaInicio = r.fecha_apertura ?? (r.created_at ? fechaBogota(r.created_at) : null)
   const { plazoDias, diasRestantes, pct, estado } = calcularPlazo(r.dias_habiles, fechaInicio, cerrado)
 
   if (estado === 'sin_plazo') {
@@ -141,7 +142,7 @@ function filaExcel(r: Reporte) {
     radicado: `PQRSF-${String(r.id).padStart(6, '0')}`, tipo: r.tipo_reporte, estado: r.estado ?? 'Recibida',
     respondida: resp ? 'Sí' : 'No', tiempo: tiempoRespuesta(r)?.texto ?? '', plazo: r.dias_habiles,
     entidad: r.entidad, eps: r.convenio_eps, regimen: r.regimen, tipo_usuario: r.tipo_usuario, sede: r.sede, proceso: r.proceso, fuente: r.fuente, fecha: r.fecha_manifestacion, fecha_apertura: r.fecha_apertura ?? '',
-    fecha_registro: r.created_at ? new Date(r.created_at).toLocaleDateString('en-CA') : '',
+    fecha_registro: r.created_at ? fechaBogota(r.created_at) : '',
     paciente: r.nombre_paciente, identificacion: r.numero_identificacion, telefono: r.telefono, correo: r.email_reporta, direccion: r.direccion,
     falla: r.falla_atributo, especialidad: r.especialidad, colaborador: r.colaborador, descripcion: r.descripcion,
     fecha_respuesta: resp?.fecha_respuesta ?? '', respondido_por: resp?.respondido_por_nombre ?? '',
@@ -245,7 +246,7 @@ export default function GestionPqrsf() {
         busqueda.trim() && `Búsqueda: "${busqueda.trim()}"`, fTipo && `Tipo: ${fTipo}`, fEstado && `Estado: ${fEstado}`,
         fSede && `Sede: ${fSede}`, fProceso && `Proceso: ${fProceso}`, fEps && `EPS: ${fEps}`, fDesde && `Desde: ${fDesde}`, fHasta && `Hasta: ${fHasta}`,
       ].filter(Boolean).join(' · ')
-      const fecha = new Date().toLocaleDateString('en-CA') // AAAA-MM-DD en hora local
+      const fecha = hoyBogota()
       await exportarExcel(`Gestion_PQRSF_${fecha}.xlsx`, 'Gestión PQRSF', COLUMNAS_EXCEL, filtrados.map(filaExcel), {
         titulo: `Gestión PQRSF — ${filtrados.length.toLocaleString('es-CO')} registros`, filtrosTexto: filtros || undefined,
       })
@@ -361,7 +362,7 @@ export default function GestionPqrsf() {
                   <TD className="max-w-[130px] truncate text-xs">{r.entidad || '—'}</TD>
                   <TD className="max-w-[130px] truncate text-xs">{r.sede || '—'}</TD>
                   <TD><FallaBadge falla={r.falla_atributo} colores={fallaColores} /></TD>
-                  <TD className="whitespace-nowrap text-xs">{r.fecha_manifestacion ? new Date(r.fecha_manifestacion + 'T12:00:00').toLocaleDateString('es-CO') : '—'}</TD>
+                  <TD className="whitespace-nowrap text-xs">{r.fecha_manifestacion ? textoFecha(r.fecha_manifestacion) : '—'}</TD>
                   <TD><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ESTADO_BADGE[r.estado ?? 'Recibida']}`}>{r.estado ?? 'Recibida'}</span></TD>
                   <TD>{hasResp ? <span className="text-xs font-semibold text-emerald-600">Sí</span> : <span className="text-xs font-semibold text-slate-400">No</span>}</TD>
                   <TD>
@@ -460,7 +461,7 @@ export default function GestionPqrsf() {
                 {eventos.map((ev) => (
                   <div key={ev.id} className="flex items-center gap-3 border-b border-slate-50 px-3 py-2 text-sm last:border-0">
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ev.tipo === 'Abierto' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>{ev.tipo}</span>
-                    <span className="text-xs text-slate-500">{new Date(ev.fecha).toLocaleString('es-CO')}</span>
+                    <span className="text-xs text-slate-500">{textoFechaHora(ev.fecha)}</span>
                     <span className="ml-auto text-xs text-slate-400">{ev.registrado_por_nombre ?? '—'}</span>
                   </div>
                 ))}

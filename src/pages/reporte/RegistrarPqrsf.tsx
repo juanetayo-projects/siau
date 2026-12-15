@@ -6,6 +6,7 @@ import {
   TIPO_REPORTE_UI, TIPO_USUARIO_UI, PLAZOS_RESPUESTA, SEMAFORO_CFG, TIPOS_USUARIO_ALERTA_ROJA,
   CAMPOS_PERMITIDOS_REPORTE, type ListaItem, type ListaProceso, type ListaFalla,
 } from '../../lib/pqrsf'
+import { hoyBogota } from '../../lib/fechas'
 
 const TOTAL_STEPS = 6
 
@@ -15,13 +16,14 @@ type Form = {
   nombre_paciente: string; numero_id: string; telefono: string; direccion: string; email_reporta: string
   descripcion: string; falla: string; especialidad: string; colaborador: string
 }
-const FORM_INICIAL: Form = {
-  entidad: '', sede: '', fecha_manifestacion: new Date().toISOString().slice(0, 10), fuente: '',
-  fecha_apertura: new Date().toISOString().slice(0, 10),
+// Función y no constante: la fecha de hoy se calcula al abrir el formulario, no al cargar la app.
+const formInicial = (): Form => ({
+  entidad: '', sede: '', fecha_manifestacion: hoyBogota(), fuente: '',
+  fecha_apertura: hoyBogota(),
   convenio: '', regimen: '',
   nombre_paciente: '', numero_id: '', telefono: '', direccion: '', email_reporta: '',
   descripcion: '', falla: '', especialidad: '', colaborador: '',
-}
+})
 
 type Listas = {
   tipos: ListaItem[]; entidades: ListaItem[]; sedes: ListaItem[]; procesos: ListaProceso[]
@@ -152,7 +154,7 @@ export default function RegistrarPqrsf() {
   const [procesoSel, setProcesoSel] = useState<string[]>([])
   const [plazo, setPlazo] = useState('')
   const [archivo, setArchivo] = useState<File | null>(null)
-  const [form, setForm] = useState<Form>(FORM_INICIAL)
+  const [form, setForm] = useState<Form>(formInicial)
   const [errores, setErrores] = useState<Record<number, string>>({})
   const [enviando, setEnviando] = useState('')
   const [errorEnvio, setErrorEnvio] = useState('')
@@ -304,7 +306,7 @@ export default function RegistrarPqrsf() {
 
   function reiniciar() {
     setStep(1); setTipoReporte(''); setTipoUsuario(''); setProcesoSel([]); setPlazo('')
-    setArchivo(null); setForm(FORM_INICIAL); setErrores({}); setErrorEnvio(''); setRadicado('')
+    setArchivo(null); setForm(formInicial()); setErrores({}); setErrorEnvio(''); setRadicado('')
   }
 
   if (!listas) return <p className="p-8 text-center text-slate-500">Cargando formulario…</p>

@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { MetricCard, PageHeader, Spinner, FilterBar, Campo, Select, Boton } from '../../components/ui'
 import { EXPERIENCIA_COLORS, SEDES, SERVICIOS, ENTIDADES, EXPERIENCIA_GLOBAL } from '../../lib/satisfaccion'
 import { exportarImagenSeccion, exportarPDFSeccion } from '../../lib/exportarSeccion'
+import { fechaBogota, hoyBogota } from '../../lib/fechas'
 
 const LOGO = `${import.meta.env.BASE_URL}images/logo_cacsb2.png`
 
@@ -99,8 +100,8 @@ export default function Dashboard() {
       if (fs.servicio && r.servicio !== fs.servicio) return false
       if (fs.entidad && r.entidad_salud !== fs.entidad) return false
       if (fs.experiencia && r.p4_experiencia_global !== fs.experiencia) return false
-      if (fs.desde && r.fecha && r.fecha < fs.desde) return false
-      if (fs.hasta && r.fecha && r.fecha > fs.hasta + 'T23:59:59') return false
+      if (fs.desde && r.fecha && fechaBogota(r.fecha) < fs.desde) return false
+      if (fs.hasta && r.fecha && fechaBogota(r.fecha) > fs.hasta) return false
       return true
     })
   }, [satisfaccion, fs])
@@ -154,7 +155,7 @@ export default function Dashboard() {
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold uppercase tracking-wide text-[#0D2D6B]">PQRSF</h2>
-          <BotonesExportar elementId="dashboard-pqrsf" titulo="Dashboard PQRSF" filtrosTexto={filtrosTextoPqrsf} archivo={`dashboard-pqrsf-${new Date().toISOString().slice(0, 10)}`} />
+          <BotonesExportar elementId="dashboard-pqrsf" titulo="Dashboard PQRSF" filtrosTexto={filtrosTextoPqrsf} archivo={`dashboard-pqrsf-${hoyBogota()}`} />
         </div>
         <FilterBar nowrap>
           <Campo label="Tipo" className="shrink-0">
@@ -230,7 +231,7 @@ export default function Dashboard() {
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold uppercase tracking-wide text-[#0D2D6B]">Satisfacción</h2>
-          <BotonesExportar elementId="dashboard-satisfaccion" titulo="Dashboard Satisfacción" filtrosTexto={filtrosTextoSat} archivo={`dashboard-satisfaccion-${new Date().toISOString().slice(0, 10)}`} />
+          <BotonesExportar elementId="dashboard-satisfaccion" titulo="Dashboard Satisfacción" filtrosTexto={filtrosTextoSat} archivo={`dashboard-satisfaccion-${hoyBogota()}`} />
         </div>
         <FilterBar nowrap>
           <Campo label="Sede" className="shrink-0">

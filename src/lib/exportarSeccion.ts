@@ -3,6 +3,7 @@
 // colores con nombre (emerald, amber, violet, cyan...) y el html2canvas original no los
 // soporta: lanza una excepción silenciosa y el botón de exportar "no hace nada".
 import html2canvas from 'html2canvas-pro'
+import { textoFechaHora } from './fechas'
 
 async function logoBase64(): Promise<string> {
   try {
@@ -60,7 +61,7 @@ export async function exportarPDFSeccion(elementId: string, titulo: string, subt
           { text: titulo, style: 'h' },
           { text: 'Clínica CAC Santa Bárbara · SIAU', style: 'sub' },
           { text: subtitulo, style: 'sub' },
-          { text: `Generado ${new Date().toLocaleString('es-CO')}`, style: 'sub' },
+          { text: `Generado ${textoFechaHora(new Date())}`, style: 'sub' },
         ],
       ],
     },

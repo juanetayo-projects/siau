@@ -1,3 +1,5 @@
+import { diasEntre, fechaBogota, hoyBogota } from './fechas'
+
 export const PLAZO_DIAS_MAP: Record<string, number> = {
   '24 horas': 1,
   '48 horas': 2,
@@ -20,10 +22,7 @@ export function calcularPlazo(diasHabiles: string | null, fechaInicio: string | 
   const plazoDias = diasDePlazo(diasHabiles)
   if (!plazoDias || !fechaInicio) return { plazoDias, diasRestantes: null, pct: 0, estado: 'sin_plazo' }
 
-  const inicio = new Date(fechaInicio.length <= 10 ? `${fechaInicio}T00:00:00` : fechaInicio)
-  const hoy = new Date()
-  const msPorDia = 86400000
-  const diasTranscurridos = Math.floor((hoy.getTime() - inicio.getTime()) / msPorDia)
+  const diasTranscurridos = diasEntre(fechaBogota(fechaInicio), hoyBogota())
   const diasRestantes = plazoDias - diasTranscurridos
   const pct = Math.max(0, Math.min(100, (diasTranscurridos / plazoDias) * 100))
 

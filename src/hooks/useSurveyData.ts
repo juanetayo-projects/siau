@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import type { RespuestaSatisfaccion } from '../lib/satisfaccion'
+import { finDia, inicioDia } from '../lib/fechas'
 
 export type FiltrosEncuesta = {
   sede?: string
@@ -30,8 +31,8 @@ export function useSurveyData(filters: FiltrosEncuesta = {}) {
       if (filters.sede) query = query.eq('sede', filters.sede)
       if (filters.servicio) query = query.eq('servicio', filters.servicio)
       if (filters.entidad) query = query.eq('entidad_salud', filters.entidad)
-      if (filters.desde) query = query.gte('fecha', filters.desde)
-      if (filters.hasta) query = query.lte('fecha', filters.hasta + 'T23:59:59')
+      if (filters.desde) query = query.gte('fecha', inicioDia(filters.desde))
+      if (filters.hasta) query = query.lte('fecha', finDia(filters.hasta))
       if (filters.search) {
         query = query.or(`nombre_completo.ilike.%${filters.search}%,numero_identificacion.ilike.%${filters.search}%`)
       }

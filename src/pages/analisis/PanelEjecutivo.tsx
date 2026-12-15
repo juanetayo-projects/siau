@@ -4,6 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { supabase } from '../../lib/supabase'
 import { PageHeader, FilterBar, Campo, Select, Boton, Spinner, MetricCard, Tabla, THead, TH, TR, TD } from '../../components/ui'
 import { calcularPlazo, diasDePlazo } from '../../lib/plazoRespuesta'
+import { diaSemanaLunes0, diasEntre, fechaBogota, hoyBogota, sumarDias } from '../../lib/fechas'
 
 const TIPO_COLOR: Record<string, string> = {
   'Petición': '#2471c8', Queja: '#ea580c', Reclamo: '#dc2626', Sugerencia: '#16a34a', 'Felicitación': '#ca8a04',
@@ -23,15 +24,15 @@ type Reporte = {
   nombre_paciente: string | null; respuestas_pqrsf: Respuesta[] | null
 }
 
-function isoDate(d: Date) { return d.toISOString().slice(0, 10) }
+// Fechas de calendario construidas en hora local del equipo (nunca un instante): se leen igual.
+function isoDate(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 function radicado(id: number) { return `PQRSF-${String(id).padStart(6, '0')}` }
 function estaCerrado(estado: string | null) { return estado === 'Respondida' || estado === 'Cerrada' }
 function diffDiasCal(a: string, b: string): number {
-  const d1 = new Date(a.length <= 10 ? `${a}T00:00:00` : a)
-  const d2 = new Date(b.length <= 10 ? `${b}T00:00:00` : b)
-  return Math.round((d2.getTime() - d1.getTime()) / 86400000)
+  return diasEntre(fechaBogota(a), fechaBogota(b))
 }
-function diaSemanaLunes0(iso: string): number { return (new Date(`${iso}T00:00:00`).getDay() + 6) % 7 }
 function badgeStyle(color: string) { return { background: `${color}22`, color } }
 
 function Badge({ texto, color }: { texto: string; color: string }) {
@@ -128,13 +129,12 @@ function Popover({ popover, onClose }: { popover: PopoverState; onClose: () => v
 export default function PanelEjecutivo() {
   const [reportes, setReportes] = useState<Reporte[] | null>(null)
 
-  const hoyIso = isoDate(new Date())
+  const hoyIso = hoyBogota()
   const [f, setF] = useState<{ tipo?: string; estado?: string; sede?: string; proceso?: string; desde: string; hasta: string }>(() => {
-    const hasta = new Date()
-    const desde = new Date(); desde.setDate(desde.getDate() - 29)
-    return { desde: isoDate(desde), hasta: isoDate(hasta) }
+    const hasta = hoyBogota()
+    return { desde: sumarDias(hasta, -29), hasta }
   })
-  const [mesCal, setMesCal] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() } })
+  const [mesCal, setMesCal] = useState(() => { const [y, m] = hoyBogota().split('-').map(Number); return { y, m: m - 1 } })
   const [pagina, setPagina] = useState(1)
   const [popover, setPopover] = useState<PopoverState>(null)
 

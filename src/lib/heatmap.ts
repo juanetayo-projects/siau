@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { diaSemanaLunes0, fechaBogota, horaBogota } from './fechas'
 
 export const COLORES_DEFECTO = ['#EAF0FA', '#7FA0D6', '#16468E', '#0D2D6B']
 export const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
@@ -12,11 +13,6 @@ export function useHeatmapColores(modulo: 'pqrsf' | 'satisfaccion') {
       .then(({ data }) => { if (data?.colores?.length) setColores(data.colores) })
   }, [modulo])
   return colores
-}
-
-function diaSemana(iso: string): number {
-  const d = new Date(iso)
-  return (d.getDay() + 6) % 7 // 0=Lun .. 6=Dom
 }
 
 // Resumen de los valores más frecuentes de un campo dentro de una celda (para el tooltip).
@@ -36,8 +32,8 @@ export function construirGrilla(fechas: string[]): { data: [number, number, numb
   const celdas: Record<string, number[]> = {}
   fechas.forEach((f, idx) => {
     if (!f) return
-    const d = diaSemana(f)
-    const h = new Date(f).getHours()
+    const d = diaSemanaLunes0(fechaBogota(f))
+    const h = horaBogota(f)
     grid[d][h]++
     const key = `${d}-${h}`
     celdas[key] = celdas[key] ?? []

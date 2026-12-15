@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs'
+import { textoFechaHora } from './fechas'
 
 const AZUL = 'FF0D2D6B'
 
@@ -43,7 +44,7 @@ export async function exportarExcel(
   ws.getRow(1).height = 30
 
   ws.mergeCells(`B2:${lastCol}2`)
-  ws.getCell('B2').value = `Clínica CAC Santa Bárbara · SIAU · Generado ${new Date().toLocaleString('es-CO')}`
+  ws.getCell('B2').value = `Clínica CAC Santa Bárbara · SIAU · Generado ${textoFechaHora(new Date())}`
   ws.getCell('B2').font = { size: 9, color: { argb: 'FF64748B' } }
 
   ws.mergeCells(`B3:${lastCol}3`)

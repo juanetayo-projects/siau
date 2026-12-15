@@ -4,6 +4,7 @@ import { useAuth } from '../../lib/auth'
 import { Modal } from '../../components/ui'
 import { formatoTamano, type Adjunto } from '../../lib/adjuntosRespuesta'
 import '../../styles/pqrsf-form.css'
+import { hoyBogota } from '../../lib/fechas'
 
 const TIPO_CONFIG: Record<string, { color: string }> = {
   'Petición': { color: '#2471c8' }, Queja: { color: '#ea580c' }, Reclamo: { color: '#dc2626' },
@@ -50,7 +51,7 @@ export default function ResponderPqrsf({ publico }: { publico?: { id: number; to
   const [reporte, setReporte] = useState<Reporte | null>(null)
   const [otroProceso, setOtroProceso] = useState<Reporte | null>(null)
 
-  const [fechaRespuesta, setFechaRespuesta] = useState(new Date().toISOString().slice(0, 10))
+  const [fechaRespuesta, setFechaRespuesta] = useState(hoyBogota)
   const [respondidoPor, setRespondidoPor] = useState(perfil?.nombre ?? '')
   const [correoResponsable, setCorreoResponsable] = useState('')
   const [respuestaTexto, setRespuestaTexto] = useState('')
@@ -216,7 +217,7 @@ export default function ResponderPqrsf({ publico }: { publico?: { id: number; to
 
   function reiniciar() {
     setStep(1); setRadicadoInput(''); setReporte(null); setNoEncontrado(null); setOtroProceso(null)
-    setFechaRespuesta(new Date().toISOString().slice(0, 10)); setRespondidoPor(perfil?.nombre ?? '')
+    setFechaRespuesta(hoyBogota()); setRespondidoPor(perfil?.nombre ?? '')
     setCorreoResponsable(''); setRespuestaTexto(''); setColaborador(''); setArchivos([]); subidos.current.clear()
     setErrores({}); setErrorEnvio(''); setRadicadoFinal(''); setNotaCorreo('')
   }

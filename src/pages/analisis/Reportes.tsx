@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { exportarExcel } from '../../lib/exportExcel'
 import { PageHeader, Campo, Input, Boton, Spinner, Tabla, THead, TH, TR, TD } from '../../components/ui'
+import { finDia, hoyBogota, inicioDia, textoFecha, textoFechaHora } from '../../lib/fechas'
 
 type FilaPqrsf = {
   radicado: string; tipo: string | null; estado: string; entidad: string | null; convenio: string | null; sede: string | null
@@ -62,7 +63,7 @@ function ReportePqrsf() {
 
   async function descargar() {
     if (!filas) return
-    await exportarExcel(`PQRSF_${new Date().toISOString().slice(0, 10)}.xlsx`, 'PQRSF', [
+    await exportarExcel(`PQRSF_${hoyBogota()}.xlsx`, 'PQRSF', [
       { header: 'Radicado', key: 'radicado', width: 16 }, { header: 'Tipo', key: 'tipo', width: 14 },
       { header: 'Estado', key: 'estado', width: 14 }, { header: 'Entidad', key: 'entidad', width: 16 },
       { header: 'Convenio / Asegurador', key: 'convenio', width: 26 },
@@ -125,8 +126,8 @@ function ReporteSatisfaccion() {
     let cancelado = false
     setCargando(true)
     let q = supabase.from('satisfaccion_respuestas').select('*').order('fecha', { ascending: false })
-    if (desde) q = q.gte('fecha', desde)
-    if (hasta) q = q.lte('fecha', hasta + 'T23:59:59')
+    if (desde) q = q.gte('fecha', inicioDia(desde))
+    if (hasta) q = q.lte('fecha', finDia(hasta))
     void q.then(({ data }) => {
       if (cancelado) return
       const mapeadas = (data ?? []).map((r: any) => ({
@@ -143,7 +144,7 @@ function ReporteSatisfaccion() {
 
   async function descargar() {
     if (!filas) return
-    await exportarExcel(`Satisfaccion_${new Date().toISOString().slice(0, 10)}.xlsx`, 'Satisfacción', [
+    await exportarExcel(`Satisfaccion_${hoyBogota()}.xlsx`, 'Satisfacción', [
       { header: 'Fecha', key: 'fecha', width: 20 }, { header: 'Paciente', key: 'paciente', width: 24 },
       { header: 'Identificación', key: 'identificacion', width: 16 }, { header: 'Teléfono', key: 'telefono', width: 14 },
       { header: 'Sede', key: 'sede', width: 22 }, { header: 'Entidad', key: 'entidad', width: 18 },
@@ -151,7 +152,7 @@ function ReporteSatisfaccion() {
       { header: 'Personal asistencial', key: 'personal', width: 16 }, { header: 'Comodidad', key: 'comodidad', width: 12 },
       { header: 'Experiencia global', key: 'experiencia', width: 16 }, { header: 'Motivo insatisfacción', key: 'motivo_insatisfaccion', width: 30 },
       { header: '¿Recomienda?', key: 'recomienda', width: 12 }, { header: 'Comentarios', key: 'comentarios', width: 40 },
-    ], filas, {
+    ], filas.map((f) => ({ ...f, fecha: textoFechaHora(f.fecha) })), {
       titulo: 'Reporte Satisfacción',
       filtrosTexto: [desde && `Desde ${desde}`, hasta && `Hasta ${hasta}`].filter(Boolean).join(' · ') || undefined,
     })
@@ -177,7 +178,7 @@ function ReporteSatisfaccion() {
               <tbody>
                 {filas.map((f, i) => (
                   <TR key={`${f.fecha}-${i}`} i={i}>
-                    <TD className="whitespace-nowrap text-xs">{new Date(f.fecha).toLocaleDateString('es-CO')}</TD>
+                    <TD className="whitespace-nowrap text-xs">{textoFecha(f.fecha)}</TD>
                     <TD>{f.paciente || '—'}</TD><TD>{f.servicio}</TD><TD>{f.experiencia || '—'}</TD>
                   </TR>
                 ))}
